@@ -38,13 +38,14 @@ def save_to_csv(pool, sauna):
     with open(CSV_FILE, "a", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         if not file_exists:
-            writer.writerow(["timestamp", "plavaren", "saunovy_svet"])
+            writer.writerow(["timestamp", "pool", "sauna"])
         writer.writerow([now, pool, sauna])
 
 if __name__ == "__main__":
     pool, sauna = get_occupancy()
     if pool is not None:
         save_to_csv(pool, sauna)
-        print(f"Uložené: Plaváreň={pool}, Sauna={sauna}")
+        print(f"Saved: Pool={pool}, Sauna={sauna}")
     else:
-        print("Nepodarilo sa nájsť údaje.")
+        print("Failed to find occupancy data.")
+        exit(1)
