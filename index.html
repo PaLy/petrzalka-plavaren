@@ -132,6 +132,12 @@
             return new Date(ts.replace(" ", "T"));
         }
 
+        function parseOccupancy(value) {
+            if (value === "" || value === null || value === undefined) return null;
+            const count = Number(value);
+            return Number.isFinite(count) ? count : null;
+        }
+
         function dayOfWeek(row) {
             const [year, month, day] = row.timestamp.slice(0, 10).split("-").map(Number);
             return new Date(year, month - 1, day).getDay();
@@ -166,8 +172,8 @@
             }
 
             const labels = filtered.map(row => row.timestamp.slice(5, 16));
-            const poolData = filtered.map(row => Number(row.pool));
-            const saunaData = filtered.map(row => Number(row.sauna));
+            const poolData = filtered.map(row => parseOccupancy(row.pool));
+            const saunaData = filtered.map(row => parseOccupancy(row.sauna));
 
             if (trendChart) {
                 trendChart.destroy();
@@ -217,13 +223,13 @@
                 const hour = parseInt(row.timestamp.slice(11, 13), 10);
                 const bucket = buckets[hour];
                 if (bucket) {
-                    const pool = Number(row.pool);
-                    const sauna = Number(row.sauna);
-                    if (row.pool !== "" && Number.isFinite(pool)) {
+                    const pool = parseOccupancy(row.pool);
+                    const sauna = parseOccupancy(row.sauna);
+                    if (pool !== null) {
                         bucket.poolSum += pool;
                         bucket.poolCount += 1;
                     }
-                    if (row.sauna !== "" && Number.isFinite(sauna)) {
+                    if (sauna !== null) {
                         bucket.saunaSum += sauna;
                         bucket.saunaCount += 1;
                     }
@@ -276,8 +282,8 @@
         function renderDayChart(date) {
             const rows = allData.filter(row => row.timestamp.slice(0, 10) === date);
             const labels = rows.map(row => row.timestamp.slice(11, 16));
-            const poolData = rows.map(row => row.pool === "" ? null : Number(row.pool));
-            const saunaData = rows.map(row => row.sauna === "" ? null : Number(row.sauna));
+            const poolData = rows.map(row => parseOccupancy(row.pool));
+            const saunaData = rows.map(row => parseOccupancy(row.sauna));
 
             if (dayChart) {
                 dayChart.destroy();
@@ -369,8 +375,12 @@
 
                     const latest = allData[allData.length - 1];
                     document.getElementById("last-update").innerText = "Last updated: " + latest.timestamp;
-                    document.getElementById("pool-val").innerText = latest.pool + " people";
-                    document.getElementById("sauna-val").innerText = latest.sauna + " people";
+                    const latestPool = parseOccupancy(latest.pool);
+                    const latestSauna = parseOccupancy(latest.sauna);
+                    document.getElementById("pool-val").innerText =
+                        latestPool === null ? "Unavailable" : latestPool + " people";
+                    document.getElementById("sauna-val").innerText =
+                        latestSauna === null ? "Unavailable" : latestSauna + " people";
 
                     const latestDate = allData[allData.length - 1].timestamp.slice(0, 10);
                     const [year, month, day] = latestDate.split("-").map(Number);
