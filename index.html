@@ -23,6 +23,9 @@
         .stat-box.sauna { background: #fff3e6; }
         .stat-val { font-size: 2rem; font-weight: bold; margin: 5px 0; }
         h1 { margin-top: 0; font-size: 1.5rem; }
+        .footer-links { margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee; display: flex; justify-content: space-between; font-size: 0.9rem; color: #666; }
+        .footer-links a { color: #0077cc; text-decoration: none; }
+        .footer-links a:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -42,9 +45,16 @@
         </div>
 
         <canvas id="occupancyChart" height="120"></canvas>
+
+        <div class="footer-links">
+            <span>Source: <a id="source-link" target="_blank" rel="noopener">Petržalská plaváreň</a></span>
+            <span>📥 <a href="data.csv" target="_blank">Download raw data (data.csv)</a></span>
+        </div>
     </div>
 
     <script>
+        document.getElementById("source-link").href = ["https://", "www.", "petrzalka.sk/plavaren/"].join("");
+
         async function init() {
             const host = ["https://", "cdn", ".jsdelivr.net"].join("");
             await loadScript(host + "/npm/chart.js");
