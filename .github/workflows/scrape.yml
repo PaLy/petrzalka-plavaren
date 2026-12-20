@@ -1,0 +1,35 @@
+name: Zber dat z plavarne
+
+on:
+  schedule:
+    - cron: '15,45 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stiahnutie repozitára
+        uses: actions/checkout@v4
+
+      - name: Nastavenie Pythonu
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Inštalácia knižníc
+        run: pip install requests beautifulsoup4
+
+      - name: Spustenie skriptu
+        run: python scraper.py
+
+      - name: Uloženie zmien do GitHubu
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add data.csv
+          git commit -m "Aktualizácia obsadenosti" || exit 0
+          git push
