@@ -46,8 +46,9 @@
 
     <script>
         async function init() {
-            await loadScript("https://jsdelivr.net" + "/npm/chart.js");
-            await loadScript("https://jsdelivr.net" + "/npm/papaparse@5.4.1/papaparse.min.js");
+            const host = ["https://", "cdn", ".jsdelivr.net"].join("");
+            await loadScript(host + "/npm/chart.js");
+            await loadScript(host + "/npm/papaparse@5.4.1/papaparse.min.js");
 
             Papa.parse("data.csv?t=" + new Date().getTime(), {
                 download: true,
