@@ -208,6 +208,14 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: "circle"
+                            }
+                        }
+                    },
                     scales: { y: { beginAtZero: true } }
                 }
             });
@@ -319,6 +327,14 @@
                     responsive: true,
                     maintainAspectRatio: false,
                     interaction: { mode: "index", intersect: false },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                usePointStyle: true,
+                                pointStyle: "circle"
+                            }
+                        }
+                    },
                     scales: {
                         x: { ticks: { autoSkip: true, maxTicksLimit: 12 } },
                         y: { beginAtZero: true }
