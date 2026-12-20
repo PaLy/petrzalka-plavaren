@@ -5,7 +5,7 @@ import re
 import requests
 from bs4 import BeautifulSoup
 
-URL = "https://petrzalka.sk"
+URL = "https://petrzalka.sk/plavaren/"
 CSV_FILE = "data.csv"
 
 def get_occupancy():
