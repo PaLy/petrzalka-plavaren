@@ -137,6 +137,20 @@
             return new Date(year, month - 1, day).getDay();
         }
 
+        function dateOptionLabel(date, latestDate) {
+            const dateTime = Date.parse(`${date}T00:00:00Z`);
+            const latestTime = Date.parse(`${latestDate}T00:00:00Z`);
+            const daysBeforeLatest = Math.round((latestTime - dateTime) / (24 * 60 * 60 * 1000));
+
+            if (daysBeforeLatest === 0) return "Latest day";
+            if (daysBeforeLatest === 1) return "Yesterday";
+            if (daysBeforeLatest >= 2 && daysBeforeLatest <= 7) {
+                const weekday = new Date(dateTime).toLocaleDateString("en", { weekday: "long", timeZone: "UTC" });
+                return `Last ${weekday}`;
+            }
+            return date;
+        }
+
         function renderTrendChart(range) {
             if (!allData.length) return;
 
@@ -370,7 +384,7 @@
                     dates.forEach(date => {
                         const option = document.createElement("option");
                         option.value = date;
-                        option.textContent = date;
+                        option.textContent = dateOptionLabel(date, latestDate);
                         dateFilter.appendChild(option);
                     });
                     dateFilter.value = defaultDate;
