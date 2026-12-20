@@ -143,14 +143,25 @@
             return new Date(year, month - 1, day).getDay();
         }
 
-        function dateOptionLabel(date, latestDate) {
-            const dateTime = Date.parse(`${date}T00:00:00Z`);
-            const latestTime = Date.parse(`${latestDate}T00:00:00Z`);
-            const daysBeforeLatest = Math.round((latestTime - dateTime) / (24 * 60 * 60 * 1000));
+        function bratislavaDate() {
+            const parts = new Intl.DateTimeFormat("en-CA", {
+                timeZone: "Europe/Bratislava",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit"
+            }).formatToParts(new Date());
+            const dateParts = Object.fromEntries(parts.map(part => [part.type, part.value]));
+            return `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+        }
 
-            if (daysBeforeLatest === 0) return "Latest day";
-            if (daysBeforeLatest === 1) return "Yesterday";
-            if (daysBeforeLatest >= 2 && daysBeforeLatest <= 7) {
+        function dateOptionLabel(date, referenceDate) {
+            const dateTime = Date.parse(`${date}T00:00:00Z`);
+            const referenceTime = Date.parse(`${referenceDate}T00:00:00Z`);
+            const daysBeforeReference = Math.round((referenceTime - dateTime) / (24 * 60 * 60 * 1000));
+
+            if (daysBeforeReference === 0) return "Today";
+            if (daysBeforeReference === 1) return "Yesterday";
+            if (daysBeforeReference >= 2 && daysBeforeReference <= 7) {
                 const weekday = new Date(dateTime).toLocaleDateString("en", { weekday: "long", timeZone: "UTC" });
                 return `Last ${weekday}`;
             }
@@ -398,8 +409,8 @@
                     document.getElementById("sauna-val").innerText =
                         latestSauna === null ? "Unavailable" : latestSauna + " people";
 
-                    const latestDate = allData[allData.length - 1].timestamp.slice(0, 10);
-                    const [year, month, day] = latestDate.split("-").map(Number);
+                    const today = bratislavaDate();
+                    const [year, month, day] = today.split("-").map(Number);
                     const defaultDate = new Date(Date.UTC(year, month - 1, day - 7)).toISOString().slice(0, 10);
                     const dates = [...new Set(allData.map(row => row.timestamp.slice(0, 10)))];
                     if (!dates.includes(defaultDate)) {
@@ -410,12 +421,12 @@
                     dates.forEach(date => {
                         const option = document.createElement("option");
                         option.value = date;
-                        option.textContent = dateOptionLabel(date, latestDate);
+                        option.textContent = dateOptionLabel(date, today);
                         dateFilter.appendChild(option);
                     });
                     dateFilter.value = defaultDate;
 
-                    const defaultWeekday = new Date(`${defaultDate}T00:00:00`).getDay();
+                    const defaultWeekday = new Date(`${defaultDate}T00:00:00Z`).getUTCDay();
                     document.getElementById("day-filter").value = String(defaultWeekday);
 
                     renderTrendChart("24h");
