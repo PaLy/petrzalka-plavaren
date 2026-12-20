@@ -1,9 +1,9 @@
 # 🏊‍♂️ Petržalka Swimming Pool – Occupancy Tracker
 
-Automated occupancy tracker and live dashboard for [Petržalská plaváreň](https://petrzalka.sk).
+Automated occupancy tracker and live dashboard for [Petržalská plaváreň](https://petrzalka.sk/plavaren/).
 
 ## 📊 Live Dashboard
-👉 **[View Live Occupancy Chart](https://github.io)**
+👉 **[View Live Occupancy Chart](https://paly.github.io/petrzalka-plavaren/)**
 
 ## ⚙️ How It Works
 - **Data Collection (`scraper.py`):** Fetches the current visitor count for both the swimming pool (max 160) and sauna world (max 15) and appends it with a `Europe/Bratislava` timestamp to `data.csv`.
