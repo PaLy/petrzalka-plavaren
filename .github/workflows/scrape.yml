@@ -1,4 +1,4 @@
-name: Zber dat z plavarne
+name: Scrape Pool Occupancy
 
 on:
   schedule:
@@ -12,24 +12,24 @@ jobs:
   scrape:
     runs-on: ubuntu-latest
     steps:
-      - name: Stiahnutie repozitára
+      - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Nastavenie Pythonu
+      - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
-      - name: Inštalácia knižníc
+      - name: Install dependencies
         run: pip install requests beautifulsoup4
 
-      - name: Spustenie skriptu
+      - name: Run scraper
         run: python scraper.py
 
-      - name: Uloženie zmien do GitHubu
+      - name: Commit and push data
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add data.csv
-          git commit -m "Aktualizácia obsadenosti" || exit 0
+          git commit -m "Update occupancy data" || exit 0
           git push
