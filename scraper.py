@@ -8,6 +8,16 @@ from bs4 import BeautifulSoup
 URL = "https://petrzalka.sk/plavaren/"
 CSV_FILE = "data.csv"
 
+
+def extract_count(text, label):
+    match = re.search(
+        rf"{re.escape(label)}:\s*(\d+)\s*os(?:oba|oby|ôb)\b",
+        text,
+        re.IGNORECASE,
+    )
+    return int(match.group(1)) if match else None
+
+
 def get_occupancy():
     headers = {"User-Agent": "Mozilla/5.0"}
     response = requests.get(URL, headers=headers, timeout=15)
@@ -16,11 +26,8 @@ def get_occupancy():
     soup = BeautifulSoup(response.text, "html.parser")
     text = soup.get_text(" ", strip=True)
     
-    pool_match = re.search(r"Plaváreň:\s*(\d+)\s*osôb", text)
-    sauna_match = re.search(r"Saunový svet:\s*(\d+)\s*osôb", text)
-    
-    pool_count = int(pool_match.group(1)) if pool_match else None
-    sauna_count = int(sauna_match.group(1)) if sauna_match else None
+    pool_count = extract_count(text, "Plaváreň")
+    sauna_count = extract_count(text, "Saunový svet")
     
     return pool_count, sauna_count
 
