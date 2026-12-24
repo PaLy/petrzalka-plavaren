@@ -109,7 +109,7 @@
                 </select>
             </label>
         </div>
-        <p id="hourly-subtitle" class="subtitle">Average visitor count per hour across all recorded days (opening hours 06:00 – 22:00).</p>
+        <p id="hourly-subtitle" class="subtitle">Average visitor count per hour across all recorded days (opening hours 06:00 – 22:00). Days with no visitors recorded all day (e.g. holidays) are excluded.</p>
         <div class="chart-container">
             <canvas id="hourlyChart"></canvas>
         </div>
@@ -232,23 +232,42 @@
             });
         }
 
+        function closedDays(rows, field) {
+            const dayTotals = {};
+            rows.forEach(row => {
+                const day = row.timestamp.slice(0, 10);
+                const value = parseOccupancy(row[field]);
+                if (value === null) return;
+                if (!dayTotals[day]) dayTotals[day] = { sum: 0, count: 0 };
+                dayTotals[day].sum += value;
+                dayTotals[day].count += 1;
+            });
+            return new Set(
+                Object.keys(dayTotals).filter(day => dayTotals[day].count > 0 && dayTotals[day].sum === 0)
+            );
+        }
+
         function renderHourlyChart(canvasId, rows, previousChart) {
             const buckets = {};
             for (let h = 6; h <= 21; h++) {
                 buckets[h] = { poolSum: 0, poolCount: 0, saunaSum: 0, saunaCount: 0 };
             }
 
+            const closedPoolDays = closedDays(rows, "pool");
+            const closedSaunaDays = closedDays(rows, "sauna");
+
             rows.forEach(row => {
                 const hour = parseInt(row.timestamp.slice(11, 13), 10);
                 const bucket = buckets[hour];
                 if (bucket) {
+                    const day = row.timestamp.slice(0, 10);
                     const pool = parseOccupancy(row.pool);
                     const sauna = parseOccupancy(row.sauna);
-                    if (pool !== null) {
+                    if (pool !== null && !closedPoolDays.has(day)) {
                         bucket.poolSum += pool;
                         bucket.poolCount += 1;
                     }
-                    if (sauna !== null) {
+                    if (sauna !== null && !closedSaunaDays.has(day)) {
                         bucket.saunaSum += sauna;
                         bucket.saunaCount += 1;
                     }
@@ -372,7 +391,7 @@
             }
 
             document.getElementById("hourly-subtitle").textContent =
-                `Average visitor count per hour for ${description} (opening hours 06:00–22:00).`;
+                `Average visitor count per hour for ${description} (opening hours 06:00–22:00). Days with no visitors recorded all day (e.g. holidays) are excluded.`;
             hourlyChart = renderHourlyChart("hourlyChart", rows, hourlyChart);
         }
 
